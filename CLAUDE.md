@@ -1,7 +1,7 @@
 <!--
-Stub only — do not put content here.
+Keep this file short: only the overview of the subprojects below. Conventions do not go here.
 
-The real text lives in the binary-codegraph subrepo (external-repo/binary-codegraph/CLAUDE.md)
+Their text lives in the binary-codegraph subrepo (external-repo/binary-codegraph/CLAUDE.md)
 so that it travels with that repository when the work is migrated to another machine.
 
 Why the indirection: Claude Code loads CLAUDE.md files in SUBDIRECTORIES of the working
@@ -13,7 +13,19 @@ loaded through long sessions.
 Session cwd is G:/codingnet/ghidra. binary-codegraph is a SEPARATE git repository, excluded
 from this one via .git/info/exclude; nothing here is read by its gates.
 
-This file itself does not travel — recreate it (one import line) on a new machine.
+This file itself does not travel — recreate it (overview and import line) on a new machine.
 -->
+
+# Subprojects
+
+Both are separate git repositories under `external-repo/`, excluded from this one. Run git inside the one you change.
+
+- **`external-repo/uforge`**: standalone build tool for Unity projects, Unity `2022.3.62f3 (96770f904ca7)`. It builds
+  AssetBundles and Players (Android first) from project sources without starting the Unity Editor: a C# host in `managed/`
+  drives a C++17 core in `native/`. Start with `README.md`; designs are in `docs/design/`, verified Unity behaviour and
+  pitfalls in `docs/lessons/`, verification scripts in `tools/`. It has no CLAUDE.md of its own.
+- **`external-repo/binary-codegraph`**: static analysis databases built from binaries with Ghidra, including the
+  2022.3.62f3 Editor (`Unity.exe`). uforge ports Unity's behaviour, so look things up there first; the rule and the
+  commands are in the file imported here:
 
 @external-repo/binary-codegraph/CLAUDE.md
