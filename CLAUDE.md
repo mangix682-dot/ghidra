@@ -25,7 +25,8 @@ Both are separate git repositories under `external-repo/`, excluded from this on
   drives a C++17 core in `native/`. Start with `README.md`; designs are in `docs/design/`, verified Unity behaviour and
   pitfalls in `docs/lessons/`, verification scripts in `tools/`. It has no CLAUDE.md of its own.
 - **`external-repo/binary-codegraph`**: static analysis databases built from binaries with Ghidra, including the
-  2022.3.62f3 Editor (`Unity.exe`). uforge ports Unity's behaviour, so look things up there first; the rule and the
-  commands are in the file imported here:
+  2022.3.62f3 Editor: the C of all functions of `Unity.exe` and the C# of the Editor's assemblies are there, ready to
+  search. uforge ports Unity's behaviour, so look things up there first; the rule and the commands are in the file
+  imported here:
 
 @external-repo/binary-codegraph/CLAUDE.md

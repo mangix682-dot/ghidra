@@ -10,9 +10,10 @@ import sys
 
 MISMATCH = re.compile(r"^\s*\d+\s+.*\bDIFFERS?\b", re.M)
 REMINDER = (
-    "This check found a mismatch with Unity's output. Before you change a rule, decompile the Unity function that decides this value "
-    "and every function it calls that can affect it (binary-codegraph: tools/editor_decompile.py), and read them whole, not through "
-    "head or sed ranges. Do not try hypotheses against the reference values first; a rising number of matches confirms nothing. "
+    "This check found a mismatch with Unity's output. Before you change a rule, take the C of the Unity function that decides this value "
+    "and of every function it calls that can affect it (binary-codegraph: tools/editor_decompile.py --out, it takes a second), and read "
+    "them whole, not through head or sed ranges. For exact arithmetic add --asm: the C can hide conversions between float and double. "
+    "C# of the Editor is in G:/bcgraph/data/managed-source. Do not try hypotheses against the reference values first; a rising number of matches confirms nothing. "
     "Only when the code has no answer may a rule be marked as inferred, and the note has to name the functions you searched. "
     "A plain bug in our own code needs no lookup."
 )
