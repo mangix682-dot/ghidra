@@ -73,7 +73,8 @@ class Part(NamedTuple):
 
 OLD_KEEP = tuple('r685613-' + n for n in ('android-1-prewarm-uf7', 'android-2-buildab-uf12', 'android-3-export-uf14',
                                           'win64-1-prewarm-uf0', 'win64-2-buildab-uf1', 'win64-3-export-uf1'))
-BASE = 'r685613-base'
+ANDROID = tuple(f'r685613-android-{step}{by}' for by in ('', '-uf15') for step in ('1-prewarm', '2-buildab', '3-export'))      # by Unity, and by uforge
+KEEP = ('r685613-base', *ANDROID)
 RUNS = ('align', 'align-b', 'main-041', 'main-050', 'replay-041', 'replay-050', 'unity-probe', 'usage')
 SCRATCH = ('android', 'replay', 'replay-*', 'runs', 'Library', 'ClientPublish', 'PackageCache', '__pycache__', 'crash')
 PARTS = (
@@ -91,14 +92,14 @@ PARTS = (
     Part('uforge-align-b', 'uforge-align-b', '', 'git', 'work tree'),
     Part('uforge-align-c', 'uforge-align-c', '', 'git', 'work tree'),
     Part('bcgraph', 'bcgraph', '', 'all', 'the databases, complete'),
-    Part('keep', 'keep-local', '', 'all', 'the project as it came from svn: what a run of Unity on another computer begins with', only=(BASE,)),
+    Part('keep', 'keep-local', '', 'all', 'the project as it came from svn, and what Unity and uforge made of it for Android in each step, to compare with', only=KEEP),
     Part('uforge-prewarm', 'uforge-prewarm', '', 'all', 'reuse, runs, db, index. Left out: the data of the cache server that runs on this computer', skip=('accelerator-data', 'keep')),
     Part('ufw', 'ufw', '', 'all', 'scripts, records and the shader cache. android, win64 and out are made again from the snapshots',
          only=('dec', 'shader-cache', 'runs/*.txt', *('runs/' + r for r in RUNS)), skip=('*.dmp',)),
     Part('ufw-a', 'ufw-a', '', 'text', 'scripts, notes and decompiled code', only=('w27',), skip=(*SCRATCH, '*.dmp')),
     Part('ufw-b', 'ufw-b', '', 'text', 'scripts, notes and decompiled code', only=('TypeDb-All.json',), skip=(*SCRATCH, '*.dmp')),
     Part('ufw-c', 'ufw-c', '', 'text', 'scripts, notes and decompiled code', skip=(*SCRATCH, '*.dmp')),
-    Part('keep-more', 'keep-local', '', 'all', "the results of Unity on Windows after each step, and the newest ones of uforge", only=('r685613-*',), skip=(BASE, *OLD_KEEP), asked=True),
+    Part('keep-more', 'keep-local', '', 'all', "the same steps for the platform Windows, and an older run of uforge for Android", only=('r685613-*',), skip=(*KEEP, *OLD_KEEP), asked=True),
     Part('keep-old', 'keep-local', '', 'all', 'the six superseded snapshots', only=OLD_KEEP, asked=True),
     Part('player-034', 'ufw-a', 'runs/player-034', 'all', 'inputs and results of work order 034, only named in documents', skip=('*.dmp',), asked=True),
     Part('bcg-probe', 'binary-codegraph', 'var/probe-projects', 'all', 'small Unity projects and their builds: the reference of win_sbp_verify.py and win_player_verify.py of uforge', asked=True),

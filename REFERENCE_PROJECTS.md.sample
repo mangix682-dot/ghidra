@@ -24,7 +24,7 @@
 | uforge-align-b | `G:\codingnet\ghidra\external-repo\uforge-align-b` | uforge 的工作树 b | |
 | uforge-align-c | `G:\codingnet\ghidra\external-repo\uforge-align-c` | uforge 的工作树 c | |
 | bcgraph | `G:\bcgraph` | 分析数据库：`data` 给查询用，`work` 是 Ghidra 工程，`exports` 是导出 | |
-| keep-local | `C:\uforge-prewarm\keep` | 本机的快照（`prewarm_archive.py`），工具先读这里 | 2026-12 的安卓和 Windows 基准只在第一台机器的这里有，Z: 没有。`lan_sync.py` 默认只同步 `r685613-base`，其余加 `--with keep-more` |
+| keep-local | `C:\uforge-prewarm\keep` | 本机的快照（`prewarm_archive.py`），工具先读这里 | 2026-12 的安卓和 Windows 基准只在第一台机器的这里有，Z: 没有。`lan_sync.py` 默认同步 `r685613-base` 和安卓三步的 Unity、`-uf15` 快照，其余加 `--with keep-more` |
 | keep-store | `Z:\uforge-prewarm\keep` | 网盘上的快照，两台机器都能访问 | |
 | uforge-prewarm | `G:\uforge-prewarm` | `reuse` 给 `--reuse` 用，`runs`、`db`、`index` 是各次运行的清单和索引 | `reuse` 只读 |
 | ufw | `G:\ufw` | 工作目录 `android`、`win64`，输出 `out`，脚本和记录 `runs`，`shader-cache` | 工作目录用 `prewarm_archive.py restore` 建立 |
