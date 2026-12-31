@@ -291,7 +291,8 @@ def scan(asked, only=(), without=()):
             raise Problem(f'no part {name}: ' + ', '.join(p.name for p in PARTS))
     parts = [p for p in PARTS if (p.name in only if only else (not p.asked or p.name in asked) and p.name not in without)]
     say(f'places from {file}')
-    rows, head = [], {'format': FORMAT, 'made': f'{dt.datetime.now():%F %T}', 'computer': socket.gethostname(), 'reference': text, 'parts': [], 'links': []}
+    rows, head = [], {'format': FORMAT, 'made': f'{dt.datetime.now():%F %T}', 'computer': socket.gethostname(), 'reference': text, 'parts': [], 'links': [],
+                  'folders': {p.role: places[p.role] for p in PARTS if p.role in places}}      # those that are not copied, too: finish changes their paths as well
     with cf.ThreadPoolExecutor(16) as pool:
         for n, part in enumerate(parts):
             root, links = folder_of(part, places), []
@@ -547,6 +548,13 @@ def places_of(head, drive, own):
     return out
 
 
+def folders_of(head, drive, own):
+    """[old, new] of all folders that this script knows, also of those that are not copied"""
+    if own is not None:
+        return [[path, own[role]] for role, path in head['folders'].items() if role in own]
+    return [[path, drive.rstrip('\\/') + os.path.splitdrive(path)[1]] for path in head['folders'].values()]
+
+
 def ask(a, method, path, body=None):
     c = http.client.HTTPConnection(a.server, a.port, timeout=300)       # not urllib: that would use the proxy of the system
     c.request(method, path, None if body is None else json.dumps(body), {'X-Key': a.key})
@@ -594,6 +602,7 @@ def pull(a):
         raise Problem(f'{a.state} belongs to other folders; use another --state')
     (a.state / 'list.gz').write_bytes(data)
     (a.state / 'target.json').write_text(json.dumps(places, ensure_ascii=False, indent=1), encoding='utf-8')
+    (a.state / 'folders.json').write_text(json.dumps(folders_of(head, a.drive, own), ensure_ascii=False, indent=1), encoding='utf-8')
     t.open()
     say(f'list {number} of {head["computer"]}, {head["made"]}')
     for p in head['parts']:
@@ -882,7 +891,7 @@ def finish(a):
     got = t.received()
     if lost := sum(r[1] == 'f' and got.get((t.head['parts'][r[0]]['name'], r[2]), ())[:2] != r[3:] for r in t.rows):
         raise Problem(f'{lost} files were not received yet: run pull again, then verify')
-    pairs = {(p['folder'], t.places[p['name']]) for p in t.head['parts'] if not p['sub']}
+    pairs = {tuple(pair) for pair in json.loads((a.state / 'folders.json').read_text(encoding='utf-8'))}
     for m in a.map:
         old, _, new = m.partition('=')
         if not new or old[1:2] != ':' or new[1:2] != ':':
