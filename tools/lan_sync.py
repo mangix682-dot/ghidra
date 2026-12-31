@@ -99,6 +99,7 @@ PARTS = (
     Part('ufw-b', 'ufw-b', '', 'text', 'scripts, notes and decompiled code', only=('TypeDb-All.json',), skip=(*SCRATCH, '*.dmp')),
     Part('ufw-c', 'ufw-c', '', 'text', 'scripts, notes and decompiled code', skip=(*SCRATCH, '*.dmp')),
     Part('keep-old', 'keep-local', '', 'all', 'the six superseded snapshots', only=OLD_KEEP, asked=True),
+    Part('player-034', 'ufw-a', 'runs/player-034', 'all', 'inputs and results of work order 034, only named in documents', skip=('*.dmp',), asked=True),
     Part('bcg-var', 'binary-codegraph', 'var', 'all', 'results of research on 2021.3.45f2, for the gates that are run by hand', skip=('probe-projects', 'samples'), asked=True),
     Part('ai-context-old', 'ghidra', 'ai-context', 'all', 'copies of the first Ghidra project', only=('slice4*', 'l030c2_*'), asked=True),
     Part('ufw-history', 'ufw', 'runs', 'all', 'results of finished work orders', skip=(*RUNS, '*.txt', '*.dmp'), asked=True),
@@ -134,6 +135,13 @@ def start_log(state, name):
     state.mkdir(parents=True, exist_ok=True)
     LOG = open(state / f'{name}-{dt.datetime.now():%Y%m%d-%H%M%S}.log', 'a', encoding='utf-8')
     say(f'{name}: log in {LOG.name}')
+
+
+def stay_awake():
+    """Windows: the computer does not go to sleep while this program runs"""
+    if os.name == 'nt':
+        import ctypes
+        ctypes.windll.kernel32.SetThreadExecutionState(ctypes.c_uint(0x80000001))
 
 
 def far(path):
@@ -996,6 +1004,7 @@ def main():
         if left and not a.only:
             print('\nnot copied, unless named with --with: ' + '; '.join(f'{p.name} ({p.why})' for p in left))
         return 0
+    stay_awake()
     return {'serve': serve, 'pull': pull, 'verify': verify, 'finish': finish}[a.command](a) or 0
 
 
