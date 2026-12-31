@@ -858,15 +858,25 @@ def cmd_verify(a: argparse.Namespace) -> int:
     return 1 if bad else 0
 
 
+def _add_common_args(parser: argparse.ArgumentParser, *, is_sub: bool) -> None:
+    if is_sub:
+        parser.add_argument("--state", type=Path, default=argparse.SUPPRESS, help="State/log directory (default: .bcgraph-sync)")
+        parser.add_argument("--bcgraph", type=Path, default=argparse.SUPPRESS, help="Override bcgraph directory")
+        parser.add_argument("--inputs", type=Path, default=argparse.SUPPRESS, help="Override macOS arm64 inputs directory")
+    else:
+        parser.add_argument("--state", type=Path, default=Path(".bcgraph-sync"), help="State/log directory (default: .bcgraph-sync)")
+        parser.add_argument("--bcgraph", type=Path, default=None, help="Override bcgraph directory (sender default: REFERENCE_PROJECTS.md or D:\\bcgraph)")
+        parser.add_argument("--inputs", type=Path, default=None, help="Override macOS arm64 inputs directory (sender default: <binary-codegraph>/var/inputs/...)")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="Dedicated LAN sync tool for D:\\bcgraph & macOS arm64 Unity binary")
-    ap.add_argument("--state", type=Path, default=Path(".bcgraph-sync"), help="State/log directory")
-    ap.add_argument("--bcgraph", type=Path, help="Override bcgraph directory")
-    ap.add_argument("--inputs", type=Path, help="Override macOS arm64 inputs directory")
+    _add_common_args(ap, is_sub=False)
     sub = ap.add_subparsers(dest="cmd", required=True)
 
     for name in ("plan", "serve"):
         s = sub.add_parser(name)
+        _add_common_args(s, is_sub=True)
         s.add_argument("--with", dest="asked", action="append", default=[], help="Include optional part (macos-work, bcgraph-all)")
         s.add_argument("--only", action="append", default=[], help="Sync only named part(s)")
         s.add_argument("--without", action="append", default=[], help="Exclude named part(s)")
@@ -876,13 +886,15 @@ def main() -> int:
             s.add_argument("--key", default="")
 
     p = sub.add_parser("pull")
+    _add_common_args(p, is_sub=True)
     p.add_argument("--server", required=True, help="HOST or HOST:PORT")
     p.add_argument("--key", required=True)
     p.add_argument("--drive", help="Windows drive letter (e.g. G:) to mirror sender paths")
     p.add_argument("--workers", type=int, default=8)
     p.add_argument("--replace", action="store_true", help="Back up and overwrite differing existing files")
 
-    sub.add_parser("verify")
+    v = sub.add_parser("verify")
+    _add_common_args(v, is_sub=True)
 
     a = ap.parse_args()
     if a.cmd == "plan":
