@@ -18,13 +18,13 @@
 | 名称 | 路径 | 内容 | 注意 |
 |---|---|---|---|
 | ghidra | `G:\codingnet\ghidra` | 本仓库。`build\run` 是编译好的 Ghidra，反编译要用 | |
-| binary-codegraph | `G:\codingnet\ghidra\external-repo\binary-codegraph` | Unity 编辑器的静态分析，独立仓库 | uforge 的 `win_sbp_verify.py`、`win_player_verify.py` 读它的 `var\probe-projects`，那里不进 git |
+| binary-codegraph | `G:\codingnet\ghidra\external-repo\binary-codegraph` | Unity 编辑器的静态分析，独立仓库 | uforge 的 `win_sbp_verify.py`、`win_player_verify.py` 读它的 `var\probe-projects`，那里不进 git；`lan_sync.py` 要加 `--with bcg-probe` 才同步 |
 | uforge | `G:\codingnet\ghidra\external-repo\uforge` | 不启动 Unity 的打包工具，独立仓库 | 规则见它的 `CLAUDE.md` |
 | uforge-align-a | `G:\codingnet\ghidra\external-repo\uforge-align-a` | uforge 的工作树 a | |
 | uforge-align-b | `G:\codingnet\ghidra\external-repo\uforge-align-b` | uforge 的工作树 b | |
 | uforge-align-c | `G:\codingnet\ghidra\external-repo\uforge-align-c` | uforge 的工作树 c | |
 | bcgraph | `G:\bcgraph` | 分析数据库：`data` 给查询用，`work` 是 Ghidra 工程，`exports` 是导出 | |
-| keep-local | `C:\uforge-prewarm\keep` | 本机的快照（`prewarm_archive.py`），工具先读这里 | 2026-12 的安卓和 Windows 基准只在这里有，Z: 没有 |
+| keep-local | `C:\uforge-prewarm\keep` | 本机的快照（`prewarm_archive.py`），工具先读这里 | 2026-12 的安卓和 Windows 基准只在第一台机器的这里有，Z: 没有。`lan_sync.py` 默认只同步 `r685613-base`，其余加 `--with keep-more` |
 | keep-store | `Z:\uforge-prewarm\keep` | 网盘上的快照，两台机器都能访问 | |
 | uforge-prewarm | `G:\uforge-prewarm` | `reuse` 给 `--reuse` 用，`runs`、`db`、`index` 是各次运行的清单和索引 | `reuse` 只读 |
 | ufw | `G:\ufw` | 工作目录 `android`、`win64`，输出 `out`，脚本和记录 `runs`，`shader-cache` | 工作目录用 `prewarm_archive.py restore` 建立 |

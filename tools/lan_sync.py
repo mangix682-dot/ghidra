@@ -3,8 +3,8 @@
 
 On the computer that has the data:
 
-    python tools/lan_sync.py plan [--with PART]          what would be copied and how large it is
-    python tools/lan_sync.py serve [--with PART]         lists the files, then serves them until Ctrl+C. Prints the address and a key
+    python tools/lan_sync.py plan [--with PART] [--without PART]     what would be copied and how large it is
+    python tools/lan_sync.py serve [--with PART] [--without PART]    lists the files, then serves them until Ctrl+C. Prints the address and a key
 
 On the computer that gets it, in an empty folder such as D:\\lan-sync (the log and the list of received files stay there):
 
@@ -73,6 +73,7 @@ class Part(NamedTuple):
 
 OLD_KEEP = tuple('r685613-' + n for n in ('android-1-prewarm-uf7', 'android-2-buildab-uf12', 'android-3-export-uf14',
                                           'win64-1-prewarm-uf0', 'win64-2-buildab-uf1', 'win64-3-export-uf1'))
+BASE = 'r685613-base'
 RUNS = ('align', 'align-b', 'main-041', 'main-050', 'replay-041', 'replay-050', 'unity-probe', 'usage')
 SCRATCH = ('android', 'replay', 'replay-*', 'runs', 'Library', 'ClientPublish', 'PackageCache', '__pycache__', 'crash')
 PARTS = (
@@ -80,8 +81,8 @@ PARTS = (
          only=('.claude/settings.local.json', 'build/run', 'dependencies')),
     Part('ai-context', 'ghidra', 'ai-context', 'git', 'a repository of its own, with the first Ghidra project', only=('decompiled',), skip=('slice4*', 'l030c2_*')),
     Part('radare2', 'ghidra', 'external-repo/radare2', 'git', 'a clone, nothing of our own'),
-    Part('binary-codegraph', 'binary-codegraph', '', 'git', 'with the ignored files that checks read; var/probe-projects is the reference of the Windows checks of uforge',
-         only=('var/probe-projects', 'var/samples', 'fixtures/*/build', 'docs/reviews/evidence', 'exporter/ghidra-extension/gradle.properties',
+    Part('binary-codegraph', 'binary-codegraph', '', 'git', 'with the ignored files that checks read',
+         only=('var/samples', 'fixtures/*/build', 'docs/reviews/evidence', 'exporter/ghidra-extension/gradle.properties',
                'exporter/ghidra-extension/dist', 'exporter/ghidra-extension/lib')),
     Part('uforge', 'uforge', '', 'git', 'with the ignored files of dr2-mini that the checks compare with',
          only=('.secrets', 'test-projects/dr2-mini/Library', 'test-projects/dr2-mini/BuildCache', 'test-projects/dr2-mini/UserSettings', 'test-projects/dr2-mini/Logs',
@@ -90,16 +91,17 @@ PARTS = (
     Part('uforge-align-b', 'uforge-align-b', '', 'git', 'work tree'),
     Part('uforge-align-c', 'uforge-align-c', '', 'git', 'work tree'),
     Part('bcgraph', 'bcgraph', '', 'all', 'the databases, complete'),
-    Part('keep', 'keep-local', '', 'all', "Unity's snapshots and the newest ones of uforge. Left out: six that plan 003 §7 calls superseded, and index, an old copy that nothing reads",
-         skip=(*OLD_KEEP, 'index')),
+    Part('keep', 'keep-local', '', 'all', 'the project as it came from svn: what a run of Unity on another computer begins with', only=(BASE,)),
     Part('uforge-prewarm', 'uforge-prewarm', '', 'all', 'reuse, runs, db, index. Left out: the data of the cache server that runs on this computer', skip=('accelerator-data', 'keep')),
     Part('ufw', 'ufw', '', 'all', 'scripts, records and the shader cache. android, win64 and out are made again from the snapshots',
          only=('dec', 'shader-cache', 'runs/*.txt', *('runs/' + r for r in RUNS)), skip=('*.dmp',)),
     Part('ufw-a', 'ufw-a', '', 'text', 'scripts, notes and decompiled code', only=('w27',), skip=(*SCRATCH, '*.dmp')),
     Part('ufw-b', 'ufw-b', '', 'text', 'scripts, notes and decompiled code', only=('TypeDb-All.json',), skip=(*SCRATCH, '*.dmp')),
     Part('ufw-c', 'ufw-c', '', 'text', 'scripts, notes and decompiled code', skip=(*SCRATCH, '*.dmp')),
+    Part('keep-more', 'keep-local', '', 'all', "the results of Unity on Windows after each step, and the newest ones of uforge", only=('r685613-*',), skip=(BASE, *OLD_KEEP), asked=True),
     Part('keep-old', 'keep-local', '', 'all', 'the six superseded snapshots', only=OLD_KEEP, asked=True),
     Part('player-034', 'ufw-a', 'runs/player-034', 'all', 'inputs and results of work order 034, only named in documents', skip=('*.dmp',), asked=True),
+    Part('bcg-probe', 'binary-codegraph', 'var/probe-projects', 'all', 'small Unity projects and their builds: the reference of win_sbp_verify.py and win_player_verify.py of uforge', asked=True),
     Part('bcg-var', 'binary-codegraph', 'var', 'all', 'results of research on 2021.3.45f2, for the gates that are run by hand', skip=('probe-projects', 'samples'), asked=True),
     Part('ai-context-old', 'ghidra', 'ai-context', 'all', 'copies of the first Ghidra project', only=('slice4*', 'l030c2_*'), asked=True),
     Part('ufw-history', 'ufw', 'runs', 'all', 'results of finished work orders', skip=(*RUNS, '*.txt', '*.dmp'), asked=True),
@@ -244,6 +246,8 @@ def files_of(part, root, pool, links):
                 say(f'  note: {part.name} has no {pattern}')
             for hit in hits:
                 rel = os.path.relpath(hit, root).replace('\\', '/')
+                if part.how == 'all' and matches(rel, part.skip):
+                    continue
                 s = os.stat(far(hit))
                 if os.path.isdir(hit):
                     out[rel] = ('d', rel, 0, s.st_mtime_ns)
@@ -278,14 +282,14 @@ def files_of(part, root, pool, links):
     return list(out.values())
 
 
-def scan(asked, only=()):
+def scan(asked, only=(), without=()):
     """(head, rows) of everything that is to be copied; a row is (part, kind, rel, size, mtime_ns)"""
     file, text = reference()
     places = parse_reference(text)
-    for name in (*asked, *only):
+    for name in (*asked, *only, *without):
         if name not in {p.name for p in PARTS}:
             raise Problem(f'no part {name}: ' + ', '.join(p.name for p in PARTS))
-    parts = [p for p in PARTS if (p.name in only if only else not p.asked or p.name in asked)]
+    parts = [p for p in PARTS if (p.name in only if only else (not p.asked or p.name in asked) and p.name not in without)]
     say(f'places from {file}')
     rows, head = [], {'format': FORMAT, 'made': f'{dt.datetime.now():%F %T}', 'computer': socket.gethostname(), 'reference': text, 'parts': [], 'links': []}
     with cf.ThreadPoolExecutor(16) as pool:
@@ -447,7 +451,7 @@ def addresses():
 
 def serve(a):
     start_log(a.state, 'serve')
-    head, rows = scan(a.asked, a.only)
+    head, rows = scan(a.asked, a.only, a.without)
     for link in head['links']:
         say(f'link, left out: {link}', quiet=True)
     data, number = write_list(head, rows)
@@ -978,6 +982,7 @@ def main():
         p = sub.add_parser(name)
         p.add_argument('--with', dest='asked', action='append', default=[], metavar='PART', help='also: ' + ', '.join(x.name for x in PARTS if x.asked))
         p.add_argument('--only', action='append', default=[], metavar='PART', help='nothing but these')
+        p.add_argument('--without', action='append', default=[], metavar='PART', help='all but these')
         if name == 'serve':
             p.add_argument('--host', help='address of the network adapter; without it all')
             p.add_argument('--port', type=int, default=PORT)
@@ -999,7 +1004,7 @@ def main():
     a = ap.parse_args()
     a.state = a.state.resolve()
     if a.command == 'plan':
-        head, _ = scan(a.asked, a.only)
+        head, _ = scan(a.asked, a.only, a.without)
         left = [p for p in PARTS if p.asked and p.name not in a.asked]
         if left and not a.only:
             print('\nnot copied, unless named with --with: ' + '; '.join(f'{p.name} ({p.why})' for p in left))
