@@ -1,0 +1,50 @@
+# 本机的目录
+
+> 模板（提交）。用的时候复制成同一个目录里的 `REFERENCE_PROJECTS.md`（不提交，已加入 `.gitignore`），把第 2 列改成本机的路径。
+> 下面写的是第一台机器的路径。第二台机器都在 `D:\`，除了盘符其他相同；`tools/lan_sync.py finish` 会自动生成那边的一份。
+
+## 1. 给脚本读的表
+
+> 脚本按**第 1 列的名称**找，取**第 2 列反引号里的路径**。路径照常改；名称、列的次序、反引号不要改。
+> 没有这个文件，或者表里没有这一行时，脚本用自己写着的默认值，也就是第一台机器的路径。
+>
+> 读它的：
+> - `tools/lan_sync.py`（局域网同步）
+> - uforge 的 `tools/local_paths.py`：`prewarm_archive.py`、`dr2_stage.py` 等从它取默认路径。四个工作树都往上找到这同一份文件。核对：`python tools/local_paths.py`
+> - binary-codegraph 的 `tools/local_paths.py`：`editor_decompile.py`、`editor_managed_source.py`。其他脚本用 `--data-root` 或环境变量 `BCGRAPH_DATA_ROOT`
+>
+> 想用另一份文件时，设环境变量 `REFERENCE_PROJECTS`。
+
+| 名称 | 路径 | 内容 | 注意 |
+|---|---|---|---|
+| ghidra | `G:\codingnet\ghidra` | 本仓库。`build\run` 是编译好的 Ghidra，反编译要用 | |
+| binary-codegraph | `G:\codingnet\ghidra\external-repo\binary-codegraph` | Unity 编辑器的静态分析，独立仓库 | uforge 的 `win_sbp_verify.py`、`win_player_verify.py` 读它的 `var\probe-projects`，那里不进 git |
+| uforge | `G:\codingnet\ghidra\external-repo\uforge` | 不启动 Unity 的打包工具，独立仓库 | 规则见它的 `CLAUDE.md` |
+| uforge-align-a | `G:\codingnet\ghidra\external-repo\uforge-align-a` | uforge 的工作树 a | |
+| uforge-align-b | `G:\codingnet\ghidra\external-repo\uforge-align-b` | uforge 的工作树 b | |
+| uforge-align-c | `G:\codingnet\ghidra\external-repo\uforge-align-c` | uforge 的工作树 c | |
+| bcgraph | `G:\bcgraph` | 分析数据库：`data` 给查询用，`work` 是 Ghidra 工程，`exports` 是导出 | |
+| keep-local | `C:\uforge-prewarm\keep` | 本机的快照（`prewarm_archive.py`），工具先读这里 | 2026-12 的安卓和 Windows 基准只在这里有，Z: 没有 |
+| keep-store | `Z:\uforge-prewarm\keep` | 网盘上的快照，两台机器都能访问 | |
+| uforge-prewarm | `G:\uforge-prewarm` | `reuse` 给 `--reuse` 用，`runs`、`db`、`index` 是各次运行的清单和索引 | `reuse` 只读 |
+| ufw | `G:\ufw` | 工作目录 `android`、`win64`，输出 `out`，脚本和记录 `runs`，`shader-cache` | 工作目录用 `prewarm_archive.py restore` 建立 |
+| ufw-a | `G:\ufw-a` | 工作树 a 的临时目录 | |
+| ufw-b | `G:\ufw-b` | 工作树 b 的临时目录 | |
+| ufw-c | `G:\ufw-c` | 工作树 c 的临时目录 | |
+| unity-2022 | `D:\unityinstall\2022.3.62f3\Editor` | Unity 2022.3.62f3（96770f904ca7） | C++、C# 的测试不读这张表：装在别处时设 `UFORGE_UNITY_DATA`（到 `Editor\Data`） |
+| unity-2021 | `D:\unityinstall\2021.3.45f2\Editor` | Unity 2021.3.45f2，只有 binary-codegraph 的旧门禁用 | 没装不影响 uforge |
+| FSAutoBuildTool | `D:\workspace\FSAutoBuildTool` | 游戏的打包工具，`dr2_stage_test.py` 核对它传给 Unity 的命令 | 没有时那几项跳过 |
+| DreamRivakes2 | `G:\workspace\DreamRivakes2` | 游戏工程的 svn 工作区 | **不当输入用**，见下 |
+
+## 2. DreamRivakes2 不当输入用
+
+uforge 要的工程文件全部来自快照 `r685613-base`，不从 `DreamRivakes2` 读：两台机器上它的 svn 版本不同，也随时会更新。
+脚本里只剩两种用法，目录不存在也能跑：
+
+- 拒绝写进去（`dr2_stage.py`、`dr2_unity_host.py`）：要知道它在哪里，才能拦住。
+- `copy_from_dr2.py`：当初裁剪 `test-projects/dr2-mini` 用的，已经做完。
+
+## 3. 文档和旧脚本里的路径
+
+文档、工作单和 `ufw\runs` 里的脚本都写着第一台机器的路径，例如 `G:/ufw/runs/align`、`C:/uforge-prewarm/keep`。
+在别的机器上，按上面的表换成本机的路径再用；同步过去的脚本已经由 `lan_sync.py finish` 换好。

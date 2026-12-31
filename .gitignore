@@ -93,3 +93,7 @@ gradle.lockfile
 
 # AI reverse-engineering workspace: ignore the large Ghidra project and generated outputs
 ai-context/decompiled/
+
+# The folders of this computer (copy of REFERENCE_PROJECTS.md.sample), and the logs of tools/lan_sync.py
+/REFERENCE_PROJECTS.md
+/tools/lan-sync-state/
